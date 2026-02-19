@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Time</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream: #f5f0e8;
+  --warm: #ede7d9;
+  --card-bg: #faf7f2;
+  --ink: #1a1510;
+  --ink2: #3d3428;
+  --muted: #8c7f6e;
+  --accent: #c8410b;
+  --accent2: #e85d2f;
+  --border: rgba(26,21,16,0.1);
+  --radius: 14px;
+  --shadow-lg: 0 8px 40px rgba(26,21,16,0.15);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(245,240,232,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1.5px solid var(--border);
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(16px,5vw,64px);
+  height: 64px;
+}
+
+.logo { text-decoration: none; }
+.logo-eyebrow { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.logo-name { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 900; color: var(--ink); letter-spacing: -0.5px; line-height:1; }
+.logo-name em { color: var(--accent); font-style: italic; }
+
+.header-right { display: flex; align-items: center; gap: 10px; }
+
+.search-wrap { position: relative; }
+.search-input {
+  background: var(--warm);
+  border: 1.5px solid var(--border);
+  border-radius: 40px;
+  padding: 9px 18px 9px 38px;
+  color: var(--ink);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  width: 200px;
+  outline: none;
+  transition: all 0.3s;
+}
+.search-input::placeholder { color: var(--muted); }
+.search-input:focus { width: 260px; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(200,65,11,0.08); }
+.search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--muted); pointer-events: none; }
+
+.btn-add {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 40px;
+  padding: 10px 20px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(200,65,11,0.25);
+}
+.btn-add:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 6px 22px rgba(200,65,11,0.35); }
+
+/* HERO */
+.hero {
+  padding: clamp(32px,6vw,70px) clamp(16px,5vw,64px) clamp(20px,4vw,40px);
+  border-bottom: 1.5px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 20px;
+  align-items: end;
+}
+.hero-tag {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  animation: fadeUp 0.5s ease both;
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(38px,7vw,86px);
+  font-weight: 900;
+  line-height: 0.93;
+  letter-spacing: -2px;
+  color: var(--ink);
+  animation: fadeUp 0.5s 0.08s ease both;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero-sub { margin-top: 18px; color: var(--muted); font-size: 15px; line-height: 1.65; max-width: 380px; animation: fadeUp 0.5s 0.16s ease both; font-weight: 300; }
+.hero-deco { font-family: 'Playfair Display',serif; font-size: 80px; opacity: 0.08; font-style: italic; color: var(--accent); line-height: 1; animation: fadeUp 0.5s 0.2s ease both; }
+
+/* STATS */
+.stats-strip { display: flex; border-bottom: 1.5px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.stats-strip::-webkit-scrollbar { display: none; }
+.stat-item { display: flex; align-items: center; gap: 10px; padding: 14px clamp(20px,4vw,48px); border-right: 1.5px solid var(--border); flex-shrink: 0; animation: fadeUp 0.5s ease both; }
+.stat-num { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1; }
+.stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); font-weight: 500; }
+
+/* CONTROLS */
+.controls { display: flex; align-items: center; gap: 8px; padding: 16px clamp(16px,5vw,64px); border-bottom: 1.5px solid var(--border); flex-wrap: wrap; }
+.pill { padding: 7px 16px; border-radius: 40px; border: 1.5px solid var(--border); background: transparent; font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 500; color: var(--muted); cursor: pointer; transition: all 0.2s; letter-spacing: 0.3px; }
+.pill:hover { border-color: var(--accent); color: var(--accent); }
+.pill.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.sort-select { margin-left: auto; background: transparent; border: 1.5px solid var(--border); border-radius: 40px; padding: 7px 14px; font-family: 'Outfit', sans-serif; font-size: 12px; color: var(--muted); outline: none; cursor: pointer; }
+
+/* GRID */
+.grid-wrap { padding: clamp(24px,4vw,48px) clamp(16px,5vw,64px) 80px; }
+.movies-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 20px; }
+
+/* EMPTY */
+.empty-state { grid-column: 1/-1; text-align: center; padding: 80px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.empty-icon { font-size: 60px; animation: float 3s ease-in-out infinite; opacity: 0.4; }
+.empty-state h3 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--muted); }
+.empty-state p { color: var(--muted); font-size: 14px; max-width: 280px; line-height: 1.6; opacity: 0.7; }
+
+/* CARD */
+.movie-card { background: var(--card-bg); border: 1.5px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: transform 0.28s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.28s; animation: cardIn 0.4s ease both; position: relative; }
+.movie-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: rgba(200,65,11,0.2); }
+
+.card-poster-wrap { position: relative; aspect-ratio: 2/3; overflow: hidden; background: var(--warm); }
+.card-poster { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+.movie-card:hover .card-poster { transform: scale(1.05); }
+.card-poster-ph { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(160deg,#ede7d9,#e0d7c8); }
+.card-poster-ph .ph-em { font-size: 44px; opacity: 0.3; }
+.card-poster-ph .ph-txt { font-size: 11px; color: var(--muted); letter-spacing: 1px; opacity: 0.6; }
+
+.card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(26,21,16,0.92) 0%, rgba(26,21,16,0.05) 55%, transparent); opacity: 0; transition: opacity 0.25s; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; gap: 8px; }
+.movie-card:hover .card-overlay { opacity: 1; }
+.overlay-btns { display: flex; gap: 7px; }
+.ov-btn { flex: 1; padding: 8px; border-radius: 8px; border: none; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 11px; cursor: pointer; transition: all 0.15s; backdrop-filter: blur(8px); }
+.ov-btn.edit { background: rgba(255,255,255,0.18); color: #fff; }
+.ov-btn.del { background: rgba(200,65,11,0.35); color: #ffe0d6; }
+.ov-btn:hover { transform: scale(1.04); }
+
+.card-watch-link { display: block; text-align: center; padding: 8px; background: rgba(200,65,11,0.85); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 1px; border-radius: 8px; text-decoration: none; backdrop-filter: blur(8px); transition: background 0.15s; }
+.card-watch-link:hover { background: var(--accent); }
+
+.badge-watched { position: absolute; top: 10px; right: 10px; background: rgba(42,107,60,0.85); backdrop-filter: blur(8px); border-radius: 30px; padding: 4px 10px; font-size: 10px; font-weight: 600; color: #d4f5de; letter-spacing: 0.5px; border: 1px solid rgba(93,222,138,0.2); }
+.badge-fav { position: absolute; top: 10px; left: 10px; width: 28px; height: 28px; background: rgba(200,65,11,0.8); backdrop-filter: blur(8px); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+
+.card-body { padding: 12px 14px 14px; border-top: 1.5px solid var(--border); }
+.card-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; line-height: 1.25; margin-bottom: 6px; color: var(--ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.card-foot { display: flex; align-items: center; justify-content: space-between; }
+.card-stars { color: var(--accent); font-size: 12px; letter-spacing: 1px; }
+.card-link-icon { font-size: 14px; opacity: 0.35; transition: opacity 0.2s; }
+.movie-card:hover .card-link-icon { opacity: 1; color: var(--accent); }
+
+/* MODAL BACKDROP */
+.backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(26,21,16,0.55); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.backdrop.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 20px; width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto; padding: 32px; transform: scale(0.93) translateY(16px); transition: transform 0.32s cubic-bezier(0.34,1.56,0.64,1); position: relative; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.backdrop.open .modal { transform: scale(1) translateY(0); }
+
+.modal-hd { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 26px; gap: 12px; }
+.modal-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 900; color: var(--ink); line-height: 1.1; }
+.modal-close { width: 34px; height: 34px; border-radius: 50%; background: var(--warm); border: 1.5px solid var(--border); color: var(--muted); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+.modal-close:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* FORM */
+.form-stack { display: flex; flex-direction: column; gap: 16px; }
+.f-group { display: flex; flex-direction: column; gap: 6px; }
+.f-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+.f-input, .f-textarea { background: var(--warm); border: 1.5px solid var(--border); border-radius: 10px; padding: 11px 14px; font-family: 'Outfit', sans-serif; font-size: 14px; color: var(--ink); outline: none; transition: all 0.2s; width: 100%; }
+.f-input::placeholder, .f-textarea::placeholder { color: var(--muted); opacity: 0.6; }
+.f-input:focus, .f-textarea:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(200,65,11,0.08); }
+.f-textarea { resize: vertical; min-height: 78px; }
+
+.f-link-wrap { position: relative; }
+.f-link-wrap .f-input { padding-left: 38px; }
+.f-link-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 16px; pointer-events: none; opacity: 0.5; }
+
+/* POSTER */
+.poster-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 22px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; background: var(--warm); }
+.poster-zone:hover { border-color: var(--accent); background: rgba(200,65,11,0.03); }
+.poster-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.poster-preview { width: 72px; height: 108px; object-fit: cover; border-radius: 8px; margin: 0 auto 10px; display: none; border: 2px solid var(--accent); }
+.pz-icon { font-size: 28px; margin-bottom: 8px; display: block; opacity: 0.4; }
+.poster-zone p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.poster-zone p strong { color: var(--accent); }
+
+/* STARS */
+.stars-row { display: flex; gap: 4px; align-items: center; }
+.s-star { font-size: 26px; background: none; border: none; cursor: pointer; color: var(--accent); opacity: 0.2; padding: 0; transition: opacity 0.15s, transform 0.15s; line-height: 1; }
+.s-star.on { opacity: 1; }
+.s-star:hover { transform: scale(1.2); opacity: 1; }
+.s-text { font-size: 12px; color: var(--muted); margin-left: 8px; }
+
+/* TOGGLES */
+.toggle-row { display: flex; gap: 20px; flex-wrap: wrap; }
+.t-item { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.t-switch { width: 42px; height: 24px; background: var(--warm); border: 1.5px solid var(--border); border-radius: 30px; position: relative; transition: all 0.2s; flex-shrink: 0; }
+.t-switch::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); top: 3px; left: 3px; transition: all 0.2s; }
+.t-switch.on { background: rgba(200,65,11,0.12); border-color: var(--accent); }
+.t-switch.on::after { left: calc(100% - 19px); background: var(--accent); }
+.t-label { font-size: 13px; color: var(--ink2); font-weight: 500; user-select: none; }
+
+.f-divider { height: 1.5px; background: var(--border); border-radius: 2px; }
+
+.btn-submit { width: 100%; padding: 13px; background: var(--accent); color: #fff; border: none; border-radius: 12px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; transition: all 0.2s; box-shadow: 0 4px 18px rgba(200,65,11,0.22); letter-spacing: 0.3px; }
+.btn-submit:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(200,65,11,0.3); }
+
+/* VIEW MODAL */
+.view-modal { max-width: 560px; padding: 0; overflow: hidden; }
+.vm-poster-wrap { position: relative; height: 290px; overflow: hidden; background: var(--warm); }
+.vm-poster-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vm-poster-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 80px; opacity: 0.2; }
+
+.vm-gradient { background: linear-gradient(to top, var(--card-bg) 60%, transparent); margin-top: -90px; position: relative; padding: 0 26px 26px; }
+.vm-close { position: absolute; top: -252px; right: 14px; width: 34px; height: 34px; border-radius: 50%; background: rgba(245,240,232,0.85); backdrop-filter: blur(8px); border: 1.5px solid var(--border); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; color: var(--muted); }
+.vm-close:hover { background: var(--accent); color: #fff; }
+
+.vm-title { font-family: 'Playfair Display', serif; font-size: 34px; font-weight: 900; line-height: 1.05; letter-spacing: -0.5px; color: var(--ink); margin-bottom: 12px; }
+.vm-tags { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+.vm-tag { padding: 4px 12px; border-radius: 30px; font-size: 11px; font-weight: 600; border: 1.5px solid; }
+.vm-tag.watched { background: rgba(42,107,60,0.08); color: #2a6b3c; border-color: rgba(42,107,60,0.2); }
+.vm-tag.fav { background: rgba(200,65,11,0.08); color: var(--accent); border-color: rgba(200,65,11,0.2); }
+.vm-tag.plain { background: var(--warm); color: var(--muted); border-color: var(--border); }
+
+.vm-stars { display: flex; gap: 3px; font-size: 18px; color: var(--accent); margin-bottom: 14px; }
+.vm-notes { font-size: 14px; color: var(--muted); line-height: 1.75; font-style: italic; padding: 14px; background: var(--warm); border-radius: 10px; border: 1.5px solid var(--border); margin-bottom: 16px; font-weight: 300; }
+
+.vm-link-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px; background: var(--accent); color: #fff; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 14px; border-radius: 10px; text-decoration: none; margin-bottom: 10px; transition: all 0.2s; box-shadow: 0 4px 16px rgba(200,65,11,0.2); }
+.vm-link-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+
+.vm-actions { display: flex; gap: 8px; }
+.vm-btn { flex: 1; padding: 11px; border-radius: 10px; border: 1.5px solid var(--border); font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 12px; cursor: pointer; transition: all 0.2s; background: transparent; }
+.vm-btn.edit { color: var(--ink2); }
+.vm-btn.edit:hover { background: var(--warm); border-color: var(--ink2); }
+.vm-btn.del { color: var(--accent); border-color: rgba(200,65,11,0.2); }
+.vm-btn.del:hover { background: rgba(200,65,11,0.07); border-color: var(--accent); }
+
+/* TOAST */
+.toast-wrap { position: fixed; bottom: 28px; right: 28px; z-index: 500; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { background: var(--ink); color: var(--cream); border-radius: 10px; padding: 12px 18px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 9px; animation: slideIn 0.3s ease; box-shadow: 0 8px 32px rgba(26,21,16,0.3); max-width: 280px; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes cardIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+
+@media (max-width: 640px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-deco { display: none; }
+  .search-input { width: 130px; }
+  .search-input:focus { width: 170px; }
+  .btn-add .label { display: none; }
+  .modal { padding: 22px; }
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <a class="logo" href="#">
+      <div class="logo-eyebrow">Your Collection</div>
+      <div class="logo-name">Movie<em>Time</em></div>
+    </a>
+    <div class="header-right">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" placeholder="Search your vault..." id="searchInput">
+      </div>
+      <button class="btn-add" onclick="openAdd()">
+        <span>＋</span>
+        <span class="label">Add Movie</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">🎞 Personal Movie Vault</div>
+    <h1>Every Film<br>You've Ever<br><em>Loved.</em></h1>
+    <p class="hero-sub">Track, revisit, and link to every movie in your world — beautifully organised.</p>
+  </div>
+  <div class="hero-deco">Film</div>
+</section>
+
+<div class="stats-strip">
+  <div class="stat-item"><div><div class="stat-num" id="statTotal">0</div><div class="stat-label">In Collection</div></div></div>
+  <div class="stat-item"><div><div class="stat-num" id="statWatched">0</div><div class="stat-label">Watched</div></div></div>
+  <div class="stat-item"><div><div class="stat-num" id="statFavs">0</div><div class="stat-label">Favourites</div></div></div>
+  <div class="stat-item"><div><div class="stat-num" id="statList">0</div><div class="stat-label">Watchlist</div></div></div>
+</div>
+
+<div class="controls">
+  <button class="pill active" onclick="setFilter('all',this)">All</button>
+  <button class="pill" onclick="setFilter('watched',this)">✅ Watched</button>
+  <button class="pill" onclick="setFilter('unwatched',this)">📺 Watchlist</button>
+  <button class="pill" onclick="setFilter('favourites',this)">❤️ Favourites</button>
+  <button class="pill" onclick="setFilter('linked',this)">🔗 With Link</button>
+  <select class="sort-select" id="sortSelect" onchange="renderMovies()">
+    <option value="newest">Newest first</option>
+    <option value="oldest">Oldest first</option>
+    <option value="title">A → Z</option>
+    <option value="rating">Top rated</option>
+  </select>
+</div>
+
+<div class="grid-wrap">
+  <div class="movies-grid" id="grid"></div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="backdrop" id="addModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div>
+        <div class="modal-eyebrow" id="mEyebrow">New Entry</div>
+        <div class="modal-title" id="mTitle">Add a Movie</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+    </div>
+
+    <div class="form-stack">
+      <div class="f-group">
+        <label class="f-label">Movie Poster</label>
+        <div class="poster-zone" id="pZone">
+          <input type="file" id="pInput" accept="image/*" onchange="handlePoster(event)">
+          <img class="poster-preview" id="pPreview" src="" alt="">
+          <span class="pz-icon" id="pIcon">🖼️</span>
+          <p id="pText">Click or drag to <strong>upload poster</strong><br><small style="opacity:0.5">PNG, JPG, WEBP</small></p>
+        </div>
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">Movie Title *</label>
+        <input type="text" class="f-input" id="inTitle" placeholder="e.g. The Dark Knight">
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">Watch / Stream Link</label>
+        <div class="f-link-wrap">
+          <span class="f-link-icon">🔗</span>
+          <input type="url" class="f-input" id="inLink" placeholder="https://netflix.com/watch/...">
+        </div>
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">Notes &amp; Review</label>
+        <textarea class="f-textarea" id="inNotes" placeholder="What did you think? Any standout scenes..."></textarea>
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">Your Rating</label>
+        <div class="stars-row">
+          <button class="s-star" data-v="1" onclick="setRating(1)">★</button>
+          <button class="s-star" data-v="2" onclick="setRating(2)">★</button>
+          <button class="s-star" data-v="3" onclick="setRating(3)">★</button>
+          <button class="s-star" data-v="4" onclick="setRating(4)">★</button>
+          <button class="s-star" data-v="5" onclick="setRating(5)">★</button>
+          <span class="s-text" id="rText">No rating</span>
+        </div>
+      </div>
+
+      <div class="f-divider"></div>
+
+      <div class="f-group">
+        <div class="toggle-row">
+          <div class="t-item" onclick="tog('swW')">
+            <div class="t-switch" id="swW"></div>
+            <span class="t-label">✅ Already watched</span>
+          </div>
+          <div class="t-item" onclick="tog('swF')">
+            <div class="t-switch" id="swF"></div>
+            <span class="t-label">❤️ Favourite</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-submit" id="subBtn" onclick="saveMovie()">Add to My Collection</button>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="backdrop" id="viewModal">
+  <div class="modal view-modal" id="viewContent"></div>
+</div>
+
+<script>
+let movies = JSON.parse(localStorage.getItem('mt2_movies') || '[]');
+let filter = 'all';
+let rating = 0;
+let editId = null;
+let posterData = null;
+
+const save = () => localStorage.setItem('mt2_movies', JSON.stringify(movies));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+function openAdd(id = null) {
+  editId = id; posterData = null; rating = 0;
+  if (id) {
+    const m = movies.find(x => x.id === id);
+    document.getElementById('mEyebrow').textContent = 'Editing';
+    document.getElementById('mTitle').textContent = 'Edit Movie';
+    document.getElementById('subBtn').textContent = 'Save Changes';
+    document.getElementById('inTitle').value = m.title || '';
+    document.getElementById('inLink').value = m.link || '';
+    document.getElementById('inNotes').value = m.notes || '';
+    setRating(m.rating || 0);
+    sw('swW', m.watched); sw('swF', m.favourite);
+    if (m.poster) { posterData = m.poster; showPoster(m.poster); } else clearPoster();
+  } else {
+    document.getElementById('mEyebrow').textContent = 'New Entry';
+    document.getElementById('mTitle').textContent = 'Add a Movie';
+    document.getElementById('subBtn').textContent = 'Add to My Collection';
+    document.getElementById('inTitle').value = '';
+    document.getElementById('inLink').value = '';
+    document.getElementById('inNotes').value = '';
+    setRating(0); sw('swW', false); sw('swF', false); clearPoster();
+  }
+  document.getElementById('addModal').classList.add('open');
+}
+
+function sw(id, val) { val ? document.getElementById(id).classList.add('on') : document.getElementById(id).classList.remove('on'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); if(id==='addModal') editId=null; }
+function handlePoster(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{posterData=ev.target.result;showPoster(posterData);}; r.readAsDataURL(f); }
+function showPoster(src) { const p=document.getElementById('pPreview'); p.src=src; p.style.display='block'; document.getElementById('pIcon').style.display='none'; document.getElementById('pText').style.display='none'; }
+function clearPoster() { document.getElementById('pPreview').style.display='none'; document.getElementById('pIcon').style.display='block'; document.getElementById('pText').style.display='block'; document.getElementById('pInput').value=''; posterData=null; }
+function setRating(v) { rating=v; document.querySelectorAll('.s-star').forEach(s=>s.classList.toggle('on',+s.dataset.v<=v)); document.getElementById('rText').textContent=v?`${v} / 5`:'No rating'; }
+function tog(id) { document.getElementById(id).classList.toggle('on'); }
+
+function saveMovie() {
+  const title = document.getElementById('inTitle').value.trim();
+  if (!title) { toast('Please enter a movie title!'); return; }
+  const m = { id: editId||uid(), title, link: document.getElementById('inLink').value.trim(), notes: document.getElementById('inNotes').value.trim(), rating, watched: document.getElementById('swW').classList.contains('on'), favourite: document.getElementById('swF').classList.contains('on'), poster: posterData, addedAt: editId?(movies.find(x=>x.id===editId)?.addedAt||Date.now()):Date.now() };
+  if (editId) { movies=movies.map(x=>x.id===editId?m:x); toast('Movie updated ✓'); }
+  else { movies.unshift(m); toast(`"${title}" added to your collection ✓`); }
+  save(); renderMovies(); closeModal('addModal');
+}
+
+function deleteMovie(id) {
+  const m = movies.find(x=>x.id===id);
+  if (!m || !confirm(`Remove "${m.title}" from your collection?`)) return;
+  movies = movies.filter(x=>x.id!==id);
+  save(); renderMovies(); closeModal('viewModal');
+  toast(`"${m.title}" removed.`);
+}
+
+function setFilter(f, btn) { filter=f; document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderMovies(); }
+
+function getList() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+  let list = movies.filter(m => {
+    const ms = !q || m.title.toLowerCase().includes(q) || (m.notes||'').toLowerCase().includes(q);
+    const mf = filter==='all' || (filter==='watched'&&m.watched) || (filter==='unwatched'&&!m.watched) || (filter==='favourites'&&m.favourite) || (filter==='linked'&&m.link);
+    return ms && mf;
+  });
+  list.sort((a,b) => sort==='newest'?b.addedAt-a.addedAt:sort==='oldest'?a.addedAt-b.addedAt:sort==='title'?a.title.localeCompare(b.title):(b.rating||0)-(a.rating||0));
+  return list;
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = movies.length;
+  document.getElementById('statWatched').textContent = movies.filter(m=>m.watched).length;
+  document.getElementById('statFavs').textContent = movies.filter(m=>m.favourite).length;
+  document.getElementById('statList').textContent = movies.filter(m=>!m.watched).length;
+}
+
+function renderMovies() {
+  updateStats();
+  const list = getList();
+  const grid = document.getElementById('grid');
+  if (!list.length) {
+    const empty = movies.length===0;
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">${empty?'🍿':'🔍'}</div><h3>${empty?'Your vault is empty':'Nothing found'}</h3><p>${empty?'Hit "Add Movie" to start your collection.':'Try a different search or filter.'}</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map((m,i) => {
+    const stars = m.rating ? '★'.repeat(m.rating) : '';
+    const poster = m.poster ? `<img class="card-poster" src="${m.poster}" alt="${m.title}" loading="lazy">` : `<div class="card-poster-ph"><span class="ph-em">🎬</span><span class="ph-txt">No Poster</span></div>`;
+    const wbtn = m.link ? `<a class="card-watch-link" href="${m.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ Watch Now</a>` : '';
+    return `<div class="movie-card" style="animation-delay:${i*0.04}s" onclick="openView('${m.id}')">
+      <div class="card-poster-wrap">
+        ${poster}
+        ${m.watched?'<div class="badge-watched">Watched</div>':''}
+        ${m.favourite?'<div class="badge-fav">❤️</div>':''}
+        <div class="card-overlay">
+          ${wbtn}
+          <div class="overlay-btns">
+            <button class="ov-btn edit" onclick="event.stopPropagation();closeModal('viewModal');openAdd('${m.id}')">✏️ Edit</button>
+            <button class="ov-btn del" onclick="event.stopPropagation();deleteMovie('${m.id}')">🗑️</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${m.title}</div>
+        <div class="card-foot">
+          <span class="card-stars">${stars}</span>
+          ${m.link?'<span class="card-link-icon">🔗</span>':''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openView(id) {
+  const m = movies.find(x=>x.id===id);
+  if (!m) return;
+  const stars = m.rating ? Array.from({length:5},(_,i)=>`<span style="opacity:${i<m.rating?1:0.15}">★</span>`).join('') : '';
+  const poster = m.poster ? `<img class="vm-poster-img" src="${m.poster}" alt="${m.title}">` : `<div class="vm-poster-ph">🎬</div>`;
+  document.getElementById('viewContent').innerHTML = `
+    <div class="vm-poster-wrap">${poster}</div>
+    <button class="vm-close" onclick="closeModal('viewModal')">✕</button>
+    <div class="vm-gradient">
+      <div class="vm-title">${m.title}</div>
+      <div class="vm-tags">
+        ${m.watched?'<span class="vm-tag watched">✅ Watched</span>':'<span class="vm-tag plain">📺 On Watchlist</span>'}
+        ${m.favourite?'<span class="vm-tag fav">❤️ Favourite</span>':''}
+        ${m.link?'<span class="vm-tag plain">🔗 Link available</span>':''}
+      </div>
+      ${stars?`<div class="vm-stars">${stars}</div>`:''}
+      ${m.notes?`<div class="vm-notes">"${m.notes}"</div>`:''}
+      ${m.link?`<a class="vm-link-btn" href="${m.link}" target="_blank" rel="noopener">▶ Watch / Stream Now</a>`:''}
+      <div class="vm-actions">
+        <button class="vm-btn edit" onclick="closeModal('viewModal');openAdd('${m.id}')">✏️ Edit Movie</button>
+        <button class="vm-btn del" onclick="deleteMovie('${m.id}')">🗑️ Remove</button>
+      </div>
+    </div>`;
+  document.getElementById('viewModal').classList.add('open');
+}
+
+function toast(msg) {
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast'; t.innerHTML=`<span>🎬</span> ${msg}`;
+  c.appendChild(t); setTimeout(()=>t.remove(),3200);
+}
+
+document.getElementById('addModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('addModal');});
+document.getElementById('viewModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('viewModal');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal('addModal');closeModal('viewModal');}});
+document.getElementById('searchInput').addEventListener('input',renderMovies);
+
+renderMovies();
+</script>
+</body>
+</html>
